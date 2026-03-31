@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SEOUL 2026</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    
+    <style>
+        /* --- 日式極簡視覺設計 (Zen Style) --- */
+        :root {
+            --bg: #FDFDFD;
+            --card: #FFFFFF;
+            --text: #2D2D2D;
+            --sub: #9E9E9E;
+            --accent: #E8E8E8;
+            --cherry-blossom: #FFF0F5;
+            --border: rgba(0,0,0,0.06);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, "Noto Sans TC", sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 0;
+            overflow: hidden; height: 100vh;
+        }
+
+        /* --- Header --- */
+        header {
+            padding: 60px 20px 20px;
+            background: var(--card);
+            border-bottom: 1px solid var(--accent);
+        }
+        h1 { margin: 0; font-size: 1.4rem; letter-spacing: 2px; font-weight: 300; }
+        .date-range { font-size: 0.8rem; color: var(--sub); margin-top: 4px; }
+
+        /* --- 主內容區 --- */
+        main {
+            height: calc(100vh - 140px - var(--safe-bottom));
+            overflow-y: auto;
+            padding: 20px;
+            scroll-behavior: smooth;
+        }
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- 卡片元件 --- */
+        .day-label { font-size: 0.75rem; color: var(--sub); margin: 20px 0 10px; letter-spacing: 1px; }
+        .weather-info { float: right; font-size: 0.75rem; color: #777; }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border: 1px solid var(--border);
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+        .card-type { font-size: 0.65rem; padding: 2px 8px; border-radius: 4px; background: var(--accent); color: #666; }
+        .card-title { font-size: 1.05rem; font-weight: 500; margin: 0; }
+        .card-time { font-size: 0.8rem; color: var(--sub); margin: 4px 0; }
+        .card-desc { font-size: 0.85rem; color: #666; line-height: 1.6; font-weight: 300; }
+
+        /* --- 按鈕設計 --- */
+        .actions { display: flex; gap: 8px; margin-top: 15px; }
+        .btn {
+            flex: 1; border: 1px solid var(--accent); background: none;
+            padding: 10px; border-radius: 8px; font-size: 0.8rem; color: #555;
+            cursor: pointer; transition: 0.2s;
+        }
+        .btn:active { background: #F5F5F5; }
+
+        /* --- 工具頁面 (資訊/記帳) --- */
+        .info-section { margin-bottom: 25px; }
+        .info-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 8px; border-left: 3px solid #333; padding-left: 8px; }
+        .info-content { font-size: 0.85rem; background: #f9f9f9; padding: 12px; border-radius: 8px; line-height: 1.8; }
+
+        .expense-box { background: #333; color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .total-label { font-size: 0.8rem; opacity: 0.7; }
+        .total-amount { font-size: 1.5rem; font-weight: 700; margin-top: 5px; }
+        
+        .input-row { display: flex; gap: 8px; margin-bottom: 15px; }
+        .input-row input { flex: 1; border: 1px solid #DDD; padding: 10px; border-radius: 8px; font-size: 0.9rem; }
+        .btn-add { background: #333; color: white; border: none; padding: 0 20px; border-radius: 8px; }
+
+        /* --- 底部導航 --- */
+        nav {
+            position: fixed; bottom: 0; width: 100%;
+            height: calc(60px + var(--safe-bottom));
+            background: var(--card); border-top: 1px solid var(--accent);
+            display: flex; justify-content: space-around; align-items: center;
+            padding-bottom: var(--safe-bottom);
+        }
+        .nav-btn { background: none; border: none; color: var(--sub); font-size: 0.7rem; text-align: center; }
+        .nav-btn.active { color: var(--text); }
+        .nav-icon { font-size: 1.4rem; display: block; margin-bottom: 2px; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SEOUL TRIP</h1>
+        <div class="date-range">2026.04.10 — 04.14</div>
+    </header>
+
+    <main>
+        <div id="itinerary" class="page active">
+            
+            <div class="day-label">04.10 FRI <span class="weather-info">19°C 🌦️</span></div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">仁川機場 T1 抵達</h3>
+                    <span class="card-type">交通</span>
+                </div>
+                <p class="card-time">21:45 抵達</p>
+                <p class="card-desc">酷航 TR872。請確認接機人員位置，深夜氣溫約 10°C。</p>
+                <div class="actions">
+                    <button class="btn" onclick="navTo('仁川國際機場第一航廈')">地圖</button>
+                </div>
+            </div>
+
+            <div class="day-label">04.11 SAT <span class="weather-info">17°C ☀️</span></div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">汝矣島櫻花節</h3>
+                    <span class="card-type">景點</span>
+                </div>
+                <p class="card-time">10:00 - 13:00</p>
+                <p class="card-desc">首爾最長櫻花隧道。週末人潮眾多，建議早點出發。</p>
+                <div class="actions">
+                    <button class="btn" onclick="navTo('汝矣島漢江公園')">導航</button>
+                    <button class="btn" onclick="goGuide('汝矣島 櫻花 攻略')">攻略</button>
+                </div>
+            </div>
+
+            <div class="card" style="border-left: 4px solid #FFF3E0;">
+                <div class="card-header">
+                    <h3 class="card-title">延南洞甜點考察</h3>
+                    <span class="card-type" style="background:#FFF3E0;color:#E65100;">美食</span>
+                </div>
+                <p class="card-time">14:30 - 17:00</p>
+                <p class="card-desc">探訪當地客製化蛋糕與法式可麗露名店。</p>
+                <div class="actions">
+                    <button class="btn" onclick="navTo('延南洞')">導航</button>
+                </div>
+            </div>
+
+            </div>
+
+        <div id="tools" class="page">
+            <div class="info-section">
+                <div class="info-title">航班資訊</div>
+                <div class="info-content">
+                    去程：4/10 TR872 (18:10 TPE → 21:45 ICN)<br>
+                    回程：4/14 LJ733 (22:40 ICN → 00:10 TPE)
+                </div>
+            </div>
+
+            <div class="info-section">
+                <div class="info-title">預算記帳</div>
+                <div class="expense-box">
+                    <div class="total-label">目前總支出 (KRW)</div>
+                    <div id="totalDisplay" class="total-amount">0</div>
+                </div>
+                <div class="input-row">
+                    <input type="text" id="expName" placeholder="項目">
+                    <input type="number" id="expAmt" placeholder="金額">
+                    <button class="btn-add" onclick="addExp()">+</button>
+                </div>
+                <div id="expList"></div>
+            </div>
+
+            <div class="info-section">
+                <div class="info-title">緊急聯絡</div>
+                <div class="info-content" style="color:#d32f2f">
+                    報警：112 / 急救：119<br>
+                    觀光諮詢(中文)：1330
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <nav>
+        <button id="nav-itinerary" class="nav-btn active" onclick="showPage('itinerary')">
+            <span class="nav-icon">🗓️</span>行程
+        </button>
+        <button id="nav-tools" class="nav-btn" onclick="showPage('tools')">
+            <span class="nav-icon">💰</span>工具
+        </button>
+    </nav>
+
+    <script>
+        // 頁面切換
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('nav-' + pageId).classList.add('active');
+        }
+
+        // 導航按鈕
+        function navTo(loc) {
+            window.open(`https://www.google.com/maps/search/${encodeURIComponent(loc)}`, '_blank');
+        }
+
+        // 攻略按鈕
+        function goGuide(key) {
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(key)}`, '_blank');
+        }
+
+        // 簡易記帳邏輯
+        let items = JSON.parse(localStorage.getItem('seoul_trip_exp')) || [];
+        function renderExp() {
+            const list = document.getElementById('expList');
+            let total = 0;
+            list.innerHTML = items.map((item, idx) => {
+                total += parseInt(item.amt);
+                return `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EEE;font-size:0.85rem">
+                    <span>${item.name}</span>
+                    <span>${parseInt(item.amt).toLocaleString()} <small style="color:#999;margin-left:5px" onclick="delExp(${idx})">✕</small></span>
+                </div>`;
+            }).join('');
+            document.getElementById('totalDisplay').innerText = total.toLocaleString();
+            localStorage.setItem('seoul_trip_exp', JSON.stringify(items));
+        }
+
+        function addExp() {
+            const name = document.getElementById('expName').value;
+            const amt = document.getElementById('expAmt').value;
+            if(name && amt) {
+                items.push({name, amt});
+                document.getElementById('expName').value = '';
+                document.getElementById('expAmt').value = '';
+                renderExp();
+            }
+        }
+
+        function delExp(i) {
+            items.splice(i, 1);
+            renderExp();
+        }
+
+        renderExp();
+    </script>
+</body>
+</html>
